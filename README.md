@@ -1,6 +1,14 @@
 # Ticker
 
-**A URL shortener with analytics: fast cached redirects, batched click logging, exact click limits and cookie-free unique visitors.**
+Ticker shortens URLs and tracks visits. An ordinary redirect can return before analytics are written. A link with a usage cap must reserve a click before redirecting.
+
+### What happens when 25 requests hit a five-use link?
+
+[Inspect the click buffer](src/modules/clicks/buffer.js) · [Browse the tests](tests/) · [Run locally](#run-it)
+
+After setup, run `npm test`. The capped-link race should produce five redirects and 20 exhausted-link responses. Check the final counter too. It should stop at five.
+
+**Durability trade-off.** The analytics buffer retries failed writes. On the fifth consecutive failure, it drops the current batch and increments `stats.dropped`. This lets later batches proceed, but analytics can undercount visits. The usage cap therefore relies on a synchronous database update.
 
 [![CI](https://github.com/qasimrazamalik-coder/ticker-url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/qasimrazamalik-coder/ticker-url-shortener/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-20%20%7C%2022-339933?logo=nodedotjs&logoColor=white)
